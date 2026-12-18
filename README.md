@@ -1,26 +1,65 @@
 # Matrix Calculator
 
-## Overview
-This program serves as a matrix calculator where users can perform addition, subtraction, and multiplication operations on matrices. It takes inputs for the dimensions of the matrices and performs the selected operation accordingly. The program ensures compatibility between matrices for the chosen operation and displays the resulting matrix.
+[![CI](https://github.com/gadatiaamaan/Matrix-Calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/gadatiaamaan/Matrix-Calculator/actions/workflows/ci.yml)
 
-## Technologies Used
-- **C++**: The primary programming language used for implementing the matrix calculator. C++ offers powerful features such as operator overloading and dynamic memory allocation, making it suitable for this project.
-- **GNU Make**: Utilized for building and managing the project. Makefiles simplify the compilation process and help in organizing the project structure.
-- **Valgrind**: Used for memory leak detection and debugging. Valgrind's tools provide insights into memory-related issues, ensuring the program's stability and reliability.
-- **UML Diagrams**: Used for initial planning and design of the program structure. Unified Modeling Language (UML) diagrams help visualize the class relationships and functionalities.
+A command-line matrix calculator and a small, tested `Matrix` class in C++17, with no dependencies.
 
-## Algorithms and Concepts
-- **Dynamic Memory Allocation**: Utilized to create a 2D array for storing matrix elements. Dynamic memory allocation allows flexible memory management, enabling matrices of varying sizes to be handled efficiently.
-- **Operator Overloading**: Used to define custom behaviors for operators such as addition, subtraction, and multiplication. Operator overloading simplifies the syntax for performing matrix operations, enhancing code readability.
-- **Object-Oriented Programming (OOP)**: Implemented classes and objects to encapsulate data and functionality related to matrices. OOP principles such as encapsulation, inheritance, and polymorphism promote code reusability and maintainability.
-- **User Input Validation**: Ensured that user inputs for matrix dimensions are valid and compatible with the selected operation. Input validation prevents erroneous inputs and enhances the user experience.
-- **Debugging Techniques**: Employed techniques such as printing intermediate results and using tools like Valgrind for memory leak detection to debug the program. Debugging techniques help identify and resolve issues, ensuring the program functions as intended.
+It adds, subtracts, multiplies, scales, and transposes matrices, and finds determinants and inverses.
 
-## Usage
-To use the matrix calculator, follow these steps:
-1. **Compile the program**: Use `make` to compile the program and generate the executable.
-2. **Run the program**: Execute the program by running `./matrix` in the terminal.
-3. **Choose operation**: Select the desired operation (addition, subtraction, or multiplication) from the menu.
-4. **Enter matrix dimensions**: Input the dimensions (rows and columns) of the matrices as prompted.
-5. **Input matrix elements**: Enter the values for each element of the matrices.
-6. **View result**: The program will display the resulting matrix after performing the operation.
+```
+Choice: 7
+
+Square matrix
+  Rows and columns: 2
+  Row 1: 4 7
+  Row 2: 2 6
+
+Result:
+[  0.6  -0.7 ]
+[ -0.2   0.4 ]
+```
+
+**The short version:** the [Overview](docs/OVERVIEW.md) covers what it does and how it's built, in two minutes.
+
+## Run it
+
+You need `make` and a C++17 compiler.
+
+```sh
+make run        # build and start the calculator
+make test       # run the tests
+make sanitize   # run the tests with memory and undefined behavior checks
+make leakcheck  # run the tests under Valgrind (Linux)
+```
+
+## Use the class
+
+```cpp
+#include "matrix.h"
+
+const Matrix a{{4, 7}, {2, 6}};
+const Matrix b = a.inverse();
+
+std::cout << a * b;            // the identity matrix
+std::cout << a.determinant();  // 10
+```
+
+## Design
+
+- **Memory:** values sit in one `std::vector`, stored row by row. The vector handles copying and cleanup, so the class needs no destructor or copy functions. The first version used `int**` and crashed when a matrix was copied, because both copies freed the same memory.
+- **Determinant and inverse:** both use Gaussian elimination with partial pivoting, which takes O(n³) steps. Expanding by cofactors would take O(n!).
+- **Rounding:** values are `double`, so a result that should be zero can come out as a tiny number. Pivots below a limit that scales with the matrix count as zero. A nearly singular matrix can therefore be reported as having no inverse.
+- **Errors:** operations that aren't defined for the given sizes throw an exception with both sizes in the message. The calculator asks again after invalid input.
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `matrix.h`, `matrix.cpp` | The `Matrix` class |
+| `main.cpp` | The menu and input handling |
+| `tests/test_matrix.cpp` | Tests, including properties checked on random matrices up to 10x10 |
+| `algorithm.txt` | How each operation works, step by step |
+
+![Class diagram: the calculator's functions use the Matrix class](Matrixulator%20UML.png)
+
+I first wrote this for a C++ class in 2022 and have since rebuilt it.

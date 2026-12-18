@@ -1,11 +1,48 @@
-# general overview / postgame report
-this program will be a matrix calculator where you will be able to add, subtract, and multiply all types of matricies. this will take inputs for the rows and columns of the matricies and be able to add, subtract, or multiply the matrix depending on the users wants. I was hoping to do much more with this program but was unable to do so because I ran out of time and will power. I tried my best on this assignment and gave it everything I learned this semester if not more than I did haha. These past two weeks of working on this, It felt like an actual experience I would probably go through in an actaully job. I knew what I wanted and I took it step by step with the uml file then the algorithm and then creating the entire program in one file and then of course splitting into classes and objects (which is a lot harder when you try to do it alone!!). That last step had me stuck for days where I just continued to watch your leactures to evetually get it! This project was fun and although this program is not all the way complete, I know I gave it my all and that I am walking away from this class a long smarter and a better prgrammer than I was when I first came into this class.
+# Overview
+This program is a command-line matrix calculator. It can add, subtract, multiply, scale, and transpose matrices, and find determinants and inverses. The math lives in a reusable Matrix class, and main.cpp handles the menu and the input.
 
 # main.cpp
-this main file has a start menu that will be displayed to the user and by using cases, the user will be prompted to their next destination. This may the the addition, subtraction, or the multiplication function. Each function will take in the integer for the number of rows and columns in each of its matricies and ensure that the operation is possible. It will then take the values for each position in the matrix and store them using 2D arrays. the array will then be printed and then the arrays will then be sent to the operator that adds, subtracts, or multlpies for the math to be appiled to the arrays. The main function will then print the final matrix.
+1. Show the menu and read a choice from 0 to 7. Choosing 0 quits.
+2. Read the first matrix: its size (1 to 10 rows and columns), then one row of numbers per line. Determinant and inverse need a square matrix, so they ask for a single size.
+3. Read the second input if the operation needs one:
+   - Add and subtract: the second matrix must be the same size as the first, so only its values are asked for.
+   - Multiply: the second matrix must have as many rows as the first has columns, so only its number of columns is asked for.
+   - Multiply by a number: ask for the number.
+4. Do the calculation and print the result.
+5. Go back to the menu.
 
-# matrix.h 
-this header file will have int values for the rows and columns of the matricies and also have an array for the storage of the values within the array. It will also have a constructor and deconstructor, to prevent any memory leaks. it will have a make matrix function that creates the matrix off of the 2D array. it will also have an operator individual to each addition, subtraction, and multiplication. these will them prompt the arrays to the output operator that will display the matrix as  matrix in the rows and columns it should be in.
+Input that isn't valid, such as letters, a negative size, or the wrong number of values, is asked for again. If the input ends early, for example with Ctrl+D, the program says goodbye and stops.
+
+# matrix.h
+This file declares the Matrix class. It stores the number of rows, the number of columns, and the values. The values are in one std::vector, row after row, so the value at (row, column) is at position row * columns + column. The vector frees its own memory and copies itself correctly, so the class needs no destructor or copy functions.
 
 # matrix.cpp
-the constructor will define the variables used for the rows and columns along with the pointer to the pointer of the so that each row has a seperate 2D array for its row. These will are be deleted in the deconstructor to prevent any type of memory leakage. The make matrix function will take the inputs of the user to store the inputs into the arrays. the math operators will take the arrays and place them into temp values to add the and give the new values the placements of the variables. the outstream operator will take in the values of the array and print them as matricies.
+Add and subtract: check that the sizes are the same, then combine the values in matching positions.
+
+Multiply: check that the first matrix has as many columns as the second has rows. Each value in the result is a row of the first matrix times a column of the second, added up.
+
+Multiply by a number: multiply every value by it.
+
+Transpose: the value at (row, column) moves to (column, row).
+
+Determinant (Gaussian elimination):
+1. Start with a result of 1.
+2. For each column, find the row at or below the diagonal with the largest value in that column. This is the pivot. Using the largest value keeps rounding errors small.
+3. If the pivot is zero, or too small to tell apart from a rounding error, the determinant is 0.
+4. If the pivot is in another row, swap the rows and flip the sign of the result.
+5. Multiply the result by the pivot.
+6. Subtract multiples of the pivot row from the rows below, so the rest of the column becomes 0.
+
+Inverse (Gauss-Jordan elimination):
+1. Start with a copy of the matrix and an identity matrix of the same size.
+2. For each column, find the pivot the same way and swap its row into place in both matrices. If the pivot is zero, the matrix has no inverse.
+3. Divide the pivot row by the pivot in both matrices.
+4. Subtract multiples of the pivot row from every other row in both matrices, so the rest of the column becomes 0.
+5. The copy is now the identity matrix, and the identity matrix has become the inverse.
+
+Print: turn every value into text, find the widest one in each column, and pad the others so the columns line up.
+
+Errors: an operation that isn't defined for the given matrices throws an exception. The calculator shows its message and returns to the menu.
+
+# tests/test_matrix.cpp
+The tests compare each operation with known answers, and check that invalid operations are rejected. They also check two rules on random matrices up to 10x10: a matrix times its inverse is the identity, and det(AB) = det(A) * det(B).

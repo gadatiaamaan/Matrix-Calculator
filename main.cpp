@@ -1,178 +1,164 @@
+#include "matrix.h"
+
+#include <cmath>
+#include <cstddef>
+#include <exception>
+#include <iomanip>
 #include <iostream>
-#include "matrix.h" // Including the matrix header file
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
-using namespace std;
+namespace {
 
-// Function to multiply two matrices
-int Multiply() {
-    int r1, r2, c1, c2; // Variables to store matrix dimensions
+constexpr int kMaxSize = 10;
 
-    // Prompting the user to input matrix dimensions
-    cout << "Enter the number of rows in the first matrix: ";
-    cin >> r1;
-    cout << "Enter the number of columns for the first matrix: ";
-    cin >> c1;
-    cout << "Enter the number of rows in the second matrix: ";
-    cin >> r2;
-    cout << "Enter the number of columns for the second matrix: ";
-    cin >> c2;
+// Thrown when there is no more input, for example after Ctrl+D
+struct EndOfInput : std::exception {};
 
-    // Checking if the matrices can be multiplied
-    while (c1 != r2) {
-        cout << "These matrices cannot be multiplied! The number of columns in the first matrix is not equal to the number of rows in the second matrix.\nPlease try again..." << endl;
-        cout << "Enter the number of rows in the first matrix: ";
-        cin >> r1;
-        cout << "Enter the number of columns for the first matrix: ";
-        cin >> c1;
-        cout << "Enter the number of rows in the second matrix: ";
-        cin >> r2;
-        cout << "Enter the number of columns for the second matrix: ";
-        cin >> c2;
+std::string readLine(const std::string& prompt) {
+    std::cout << prompt << std::flush;
+    std::string line;
+    if (!std::getline(std::cin, line)) {
+        throw EndOfInput();
     }
-
-    // Creating two matrix objects with the given dimensions
-    matrix x(r1, c1), y(r2, c2);
-
-    // Making matrices by taking user input for matrix elements
-    x.makeMatrix();
-    cout << "\nThe first matrix is:\n" << endl;
-    cout << x;
-
-    y.makeMatrix();
-    cout << "\nThe second matrix is:\n" << endl;
-    cout << y;
-
-    // Printing the result of matrix multiplication
-    cout << "\nThe result of multiplying these matrices is...\n" << endl << x * y;
-    return 0;
+    return line;
 }
 
-// Function to add two matrices
-int Add() {
-    int r1, r2, c1, c2; // Variables to store matrix dimensions
-
-    // Prompting the user to input matrix dimensions
-    cout << "Enter the number of rows in the first matrix: ";
-    cin >> r1;
-    cout << "Enter the number of columns for the first matrix: ";
-    cin >> c1;
-    cout << "Enter the number of rows in the second matrix: ";
-    cin >> r2;
-    cout << "Enter the number of columns for the second matrix: ";
-    cin >> c2;
-
-    // Checking if the matrices can be added
-    while (c1 != c2 || r1 != r2) {
-        cout << "These matrices cannot be added! The dimensions of the matrices are not compatible for addition.\nPlease try again..." << endl;
-        cout << "Enter the number of rows in the first matrix: ";
-        cin >> r1;
-        cout << "Enter the number of columns for the first matrix: ";
-        cin >> c1;
-        cout << "Enter the number of rows in the second matrix: ";
-        cin >> r2;
-        cout << "Enter the number of columns for the second matrix: ";
-        cin >> c2;
+// Reads a line of numbers. Returns false if anything else is on the line.
+bool parseNumbers(const std::string& line, std::vector<double>& numbers) {
+    numbers.clear();
+    std::istringstream words(line);
+    std::string word;
+    while (words >> word) {
+        try {
+            std::size_t used = 0;
+            const double number = std::stod(word, &used);
+            if (used != word.size() || !std::isfinite(number)) {
+                return false;
+            }
+            numbers.push_back(number);
+        } catch (const std::logic_error&) {  // Not a number, or too large
+            return false;
+        }
     }
-
-    // Creating two matrix objects with the given dimensions
-    matrix x(r1, c1), y(r2, c2);
-
-    // Making matrices by taking user input for matrix elements
-    x.makeMatrix();
-    cout << "\nThe first matrix is:\n" << endl;
-    cout << x;
-
-    y.makeMatrix();
-    cout << "\nThe second matrix is:\n" << endl;
-    cout << y;
-
-    // Printing the result of matrix addition
-    cout << "\nThe result of adding these matrices is...\n" << endl << x + y;
-    return 0;
+    return true;
 }
 
-// Function to subtract one matrix from another
-int Subtract() {
-    int r1, r2, c1, c2; // Variables to store matrix dimensions
-
-    // Prompting the user to input matrix dimensions
-    cout << "Enter the number of rows in the first matrix: ";
-    cin >> r1;
-    cout << "Enter the number of columns for the first matrix: ";
-    cin >> c1;
-    cout << "Enter the number of rows in the second matrix: ";
-    cin >> r2;
-    cout << "Enter the number of columns for the second matrix: ";
-    cin >> c2;
-
-    // Checking if the matrices can be subtracted
-    while (c1 != c2 || r1 != r2) {
-        cout << "These matrices cannot be subtracted! The dimensions of the matrices are not compatible for subtraction.\nPlease try again..." << endl;
-        cout << "Enter the number of rows in the first matrix: ";
-        cin >> r1;
-        cout << "Enter the number of columns for the first matrix: ";
-        cin >> c1;
-        cout << "Enter the number of rows in the second matrix: ";
-        cin >> r2;
-        cout << "Enter the number of columns for the second matrix: ";
-        cin >> c2;
+std::vector<double> readNumbers(const std::string& prompt, std::size_t count) {
+    std::vector<double> numbers;
+    while (!parseNumbers(readLine(prompt), numbers) || numbers.size() != count) {
+        std::cout << "  Please enter " << count << (count == 1 ? " number." : " numbers separated by spaces.") << "\n";
     }
-
-    // Creating two matrix objects with the given dimensions
-    matrix x(r1, c1), y(r2, c2);
-
-    // Making matrices by taking user input for matrix elements
-    x.makeMatrix();
-    cout << "\nThe first matrix is:\n" << endl;
-    cout << x;
-
-    y.makeMatrix();
-    cout << "\nThe second matrix is:\n" << endl;
-    cout << y;
-
-    // Printing the result of matrix subtraction
-    cout << "\nThe result of subtracting these matrices is...\n" << endl << x - y;
-    return 0;
+    return numbers;
 }
 
-// Function to display the start menu and handle user input
-int startMenu() {
-    // Displaying the menu options
-    cout << "Welcome to the Matrixulator!" << endl;
-    cout << "What would you like to do?" << endl;
-    cout << "0 - Quit!" << endl;
-    cout << "1 - Addition of Matrices!" << endl;
-    cout << "2 - Subtraction of Matrices!" << endl;
-    cout << "3 - Multiplication of Matrices!" << endl;
-    int menuchoice;
-    cin >> menuchoice; // Taking user input for menu choice
-
-    // Switching based on user's choice
-    switch(menuchoice) {
-        case 0:
-            cout << "I hope I was able to help!" << endl;
-            return 0;
-        case 1:
-            cout << "Let's Add Matrices!" << endl;
-            Add(); // Calling the function to add matrices
-            break;
-        case 2:
-            cout << "Let's Subtract Matrices!" << endl;
-            Subtract(); // Calling the function to subtract matrices
-            break;
-        case 3:
-            cout << "Let's Multiply Matrices!" << endl;
-            Multiply(); // Calling the function to multiply matrices
-            break;
-        default:
-            cout << "Sorry, I can't do that... Try something else maybe?" << endl;
-            return -1;
+int readInteger(const std::string& prompt, int low, int high) {
+    while (true) {
+        const double number = readNumbers(prompt, 1)[0];
+        if (number >= low && number <= high && number == std::floor(number)) {
+            return static_cast<int>(number);
+        }
+        std::cout << "  Please enter a whole number from " << low << " to " << high << ".\n";
     }
-    return 0;
 }
 
-// Main function to start the program
+std::size_t readSize(const std::string& prompt) {
+    return static_cast<std::size_t>(readInteger(prompt, 1, kMaxSize));
+}
+
+Matrix readValues(std::size_t rows, std::size_t columns) {
+    Matrix matrix(rows, columns);
+    for (std::size_t row = 0; row < rows; ++row) {
+        const std::vector<double> values = readNumbers("  Row " + std::to_string(row + 1) + ": ", columns);
+        for (std::size_t column = 0; column < columns; ++column) {
+            matrix(row, column) = values[column];
+        }
+    }
+    return matrix;
+}
+
+Matrix readMatrix(const std::string& name) {
+    std::cout << "\n" << name << "\n";
+    const std::size_t rows = readSize("  Rows: ");
+    const std::size_t columns = readSize("  Columns: ");
+    return readValues(rows, columns);
+}
+
+Matrix readSquareMatrix() {
+    std::cout << "\nSquare matrix\n";
+    const std::size_t size = readSize("  Rows and columns: ");
+    return readValues(size, size);
+}
+
+// The second matrix has to be the same size as the first
+Matrix readSameSize(const Matrix& first) {
+    std::cout << "\nSecond matrix, also " << first.rows() << "x" << first.columns() << "\n";
+    return readValues(first.rows(), first.columns());
+}
+
+// The second matrix needs as many rows as the first has columns
+Matrix readMultiplier(const Matrix& first) {
+    std::cout << "\nSecond matrix, with " << first.columns() << (first.columns() == 1 ? " row" : " rows") << "\n";
+    const std::size_t columns = readSize("  Columns: ");
+    return readValues(first.columns(), columns);
+}
+
+void showMenu() {
+    std::cout << "\nWhat would you like to do?\n"
+              << "  1  Add\n"
+              << "  2  Subtract\n"
+              << "  3  Multiply\n"
+              << "  4  Multiply by a number\n"
+              << "  5  Transpose\n"
+              << "  6  Determinant\n"
+              << "  7  Inverse\n"
+              << "  0  Quit\n";
+}
+
+void calculate(int choice) {
+    if (choice == 6) {
+        const double determinant = readSquareMatrix().determinant();
+        std::cout << "\nDeterminant: " << std::setprecision(10) << determinant << "\n";
+        return;
+    }
+
+    const Matrix first = choice == 7 ? readSquareMatrix() : readMatrix(choice <= 3 ? "First matrix" : "Matrix");
+    const Matrix result = [&] {
+        switch (choice) {
+            case 1: return first + readSameSize(first);
+            case 2: return first - readSameSize(first);
+            case 3: return first * readMultiplier(first);
+            case 4: return first * readNumbers("  Multiply by: ", 1)[0];
+            case 5: return first.transpose();
+            default: return first.inverse();
+        }
+    }();
+    std::cout << "\nResult:\n" << result;
+}
+
+}  // namespace
+
 int main() {
-    startMenu(); // Calling the start menu function
+    std::cout << "Welcome to the Matrixulator!\n";
+    try {
+        while (true) {
+            showMenu();
+            const int choice = readInteger("Choice: ", 0, 7);
+            if (choice == 0) {
+                break;
+            }
+            try {
+                calculate(choice);
+            } catch (const std::logic_error& error) {
+                // For example, the matrix has no inverse
+                std::cout << "\nThat can't be done. " << error.what() << ".\n";
+            }
+        }
+    } catch (const EndOfInput&) {
+        std::cout << "\n";
+    }
+    std::cout << "I hope I was able to help!\n";
     return 0;
 }

@@ -1,0 +1,6 @@
+*.o
+/matrix
+/test_matrix
+/test_sanitize
+*.dSYM/
+.DS_Store
